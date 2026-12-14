@@ -34,5 +34,29 @@ namespace CefGlue.Tests
             Assert.That(Marshal.SizeOf(type), Is.EqualTo(expectedSize),
                 $"{name} does not match the C declaration in cef_types_input.h.");
         }
+
+        // CefDomCode and CefDomKey are transcribed from the Chromium tables that
+        // cef_types_keyboard_codes.h includes, and those tables live under include/base/,
+        // which this repository does not track - so a regeneration cannot be diffed against
+        // the headers. Spot-check the encodings an upgrade would break: USB page/id for a
+        // code, and the Unicode/named flag for a key.
+        [TestCase(CefDomCode.None, 0x000000u)]
+        [TestCase(CefDomCode.UsA, 0x070004u)]
+        [TestCase(CefDomCode.ShiftLeft, 0x0700E1u)]
+        public void DomCode_MatchesTheNativeEncoding(CefDomCode code, uint expected)
+        {
+            Assert.That((uint)code, Is.EqualTo(expected));
+        }
+
+        [TestCase(CefDomKey.None, 0x000000u)]
+        [TestCase(CefDomKey.UnicodeFlag, 0x400000u)]
+        [TestCase(CefDomKey.DeadFlag, 0x600000u)]
+        // Enter is encoded as a Unicode key (carriage return), F1 as a named key.
+        [TestCase(CefDomKey.Enter, 0x40000Du)]
+        [TestCase(CefDomKey.F1, 0x200801u)]
+        public void DomKey_MatchesTheNativeEncoding(CefDomKey key, uint expected)
+        {
+            Assert.That((uint)key, Is.EqualTo(expected));
+        }
     }
 }

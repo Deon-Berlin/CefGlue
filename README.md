@@ -98,8 +98,9 @@ and gesture events, with new portable event types (`CefKeyboardInputEvent`,
 positions, DOM code/key identity, pointer details and gesture data.
 
 `CefKeyboardHandler` is deprecated upstream but still works, so existing code needs no
-change. The event objects wrap native structures that are only valid for the duration
-of the callback and must not be retained.
+change. The event objects are copies, so a callback may keep one past its return; only
+`CefInputEventContext` is scoped to the callback, because it carries a borrowed OS
+event handle.
 
 The matching injection methods are exposed on `CefBrowserHost` as `SendKeyboardEvent`,
 `SendMouseEvent`, `SendWheelEvent` and `SendGestureEvent`. They supersede
@@ -107,6 +108,12 @@ The matching injection methods are exposed on `CefBrowserHost` as `SendKeyboardE
 which keep working: one `SendMouseEvent` covers the button, movement and context-menu
 cases, and the portable events carry DOM key identity, scroll units, wheel ticks,
 scroll phases and pointer/stylus detail that the older ones have no field for.
+
+Keyboard identity is expressed with the `CefDomCode` (physical key) and `CefDomKey`
+(logical key) enums, transcribed from Chromium's tables. To build an event from a real
+OS message instead, use CEF's own converters, now on `CefRuntime`:
+`TryGetKeyboardInputEventFromWindowsMessage`, `TryGetKeyboardInputEventFromMacEvent`,
+`GetNonPrintableDomKeyFromXKeysym` and `GetWindowsKeyCodeFromDomCodeAndKey`.
 
 ### CEF 154: V8 extensions removed
 

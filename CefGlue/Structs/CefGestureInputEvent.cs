@@ -61,9 +61,9 @@
         /// <summary>
         /// Device classification of the first touch point in the gesture sequence. Use
         /// <see cref="CefPointerType.Unknown"/> when the initiating pointer type is
-        /// unavailable.
+        /// unavailable, which is the default.
         /// </summary>
-        public CefPointerType PrimaryPointerType { get; set; }
+        public CefPointerType PrimaryPointerType { get; set; } = CefPointerType.Unknown;
 
         /// <summary>
         /// Correlation ID of the first touch event in the gesture sequence. Use zero

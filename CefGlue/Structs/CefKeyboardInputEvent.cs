@@ -32,17 +32,20 @@
         public long Timestamp { get; set; }
 
         /// <summary>
-        /// Physical key identity in Chromium's USB-based DomCode encoding, or zero if
-        /// unknown. Identifies the key's physical position independently of the
-        /// active keyboard layout.
+        /// Physical key identity in Chromium's USB-based DomCode encoding, or
+        /// <see cref="CefDomCode.None"/> if unknown. Identifies the key's physical
+        /// position independently of the active keyboard layout.
         /// </summary>
-        public uint DomCode { get; set; }
+        public CefDomCode DomCode { get; set; }
 
         /// <summary>
-        /// Logical key meaning in Chromium's encoded DomKey representation. Zero
-        /// indicates no known logical key value.
+        /// Logical key meaning in Chromium's encoded DomKey representation.
+        /// <see cref="CefDomKey.None"/> indicates no known logical key value. A
+        /// printable or dead key that has no named member is encoded by combining a
+        /// character with <see cref="CefDomKey.UnicodeFlag"/> or
+        /// <see cref="CefDomKey.DeadFlag"/>.
         /// </summary>
-        public uint DomKey { get; set; }
+        public CefDomKey DomKey { get; set; }
 
         /// <summary>
         /// Windows-equivalent virtual-key code used by Chromium on every platform, or
@@ -81,8 +84,8 @@
                 EventType = ptr->type,
                 Modifiers = ptr->modifiers,
                 Timestamp = ptr->timestamp,
-                DomCode = ptr->dom_code,
-                DomKey = ptr->dom_key,
+                DomCode = (CefDomCode)ptr->dom_code,
+                DomKey = (CefDomKey)ptr->dom_key,
                 WindowsKeyCode = ptr->windows_key_code,
                 IsSystemKey = ptr->is_system_key != 0,
                 Text = ReadText(ptr->text),
@@ -98,8 +101,8 @@
             ptr->type = EventType;
             ptr->modifiers = Modifiers;
             ptr->timestamp = Timestamp;
-            ptr->dom_code = DomCode;
-            ptr->dom_key = DomKey;
+            ptr->dom_code = (uint)DomCode;
+            ptr->dom_key = (uint)DomKey;
             ptr->windows_key_code = WindowsKeyCode;
             ptr->is_system_key = IsSystemKey ? 1 : 0;
             WriteText(ptr->text, Text, nameof(Text));

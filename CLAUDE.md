@@ -32,7 +32,7 @@ dotnet test    CefGlue.Tests/CefGlue.Tests.csproj -c Release
   (Avalonia/WPF/Demos/Tests) can only *restore* once the `cef.runtime.*` packages
   for the current version exist (see below) — **including the Windows ones**
   (`cef.runtime.win-x64`/`win-arm64`), which this fork builds itself as of CEF 154.0.33.
-- **Tests: all 148 pass, 1 skipped on Windows** (149 total) as of CEF 158.0.7. The tests
+- **Tests: all 156 pass, 1 skipped on Windows** (157 total) as of CEF 158.0.7. The tests
   pin **NUnit 3.12**: `[Platform(...)]` throws "Unknown framework version" on .NET 10 and
   **silently drops the whole fixture** from discovery (watch the total, not just failures),
   and `Assert.Ignore` is reported as a *failure* under the assembly-wide `[Timeout]` — use

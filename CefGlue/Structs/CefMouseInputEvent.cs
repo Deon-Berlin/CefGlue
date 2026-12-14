@@ -57,8 +57,9 @@
         /// Use <see cref="CefMouseButtonType.None"/> when no button applies. If
         /// several buttons are held, this identifies one of them;
         /// <see cref="Modifiers"/> carries the complete held-button state.
+        /// Defaults to <see cref="CefMouseButtonType.None"/>.
         /// </summary>
-        public CefMouseButtonType Button { get; set; }
+        public CefMouseButtonType Button { get; set; } = CefMouseButtonType.None;
 
         /// <summary>
         /// Number of consecutive clicks associated with the event: 1 for a single
@@ -69,16 +70,17 @@
 
         /// <summary>
         /// Device classification of the pointer. Use
-        /// <see cref="CefPointerType.Unknown"/> when unavailable.
+        /// <see cref="CefPointerType.Unknown"/> when unavailable, which is the
+        /// default.
         /// </summary>
-        public CefPointerType PointerType { get; set; }
+        public CefPointerType PointerType { get; set; } = CefPointerType.Unknown;
 
         /// <summary>
         /// Identifier of the pointer that produced the event. Preserve it for related
         /// events from the same pointer. Blink uses <see cref="int.MaxValue"/> for the
-        /// ordinary mouse pointer.
+        /// ordinary mouse pointer, which is the default.
         /// </summary>
-        public int PointerId { get; set; }
+        public int PointerId { get; set; } = int.MaxValue;
 
         /// <summary>
         /// Normalized contact pressure in [0,1], or NaN if unsupported by the device.
@@ -133,10 +135,10 @@
 
         /// <summary>
         /// Identifier of the physical pen device on platforms that supply one. Use -1
-        /// when unavailable. This is separate from <see cref="PointerId"/>, which
-        /// identifies the pointer in the event stream.
+        /// when unavailable, which is the default. This is separate from
+        /// <see cref="PointerId"/>, which identifies the pointer in the event stream.
         /// </summary>
-        public int DeviceId { get; set; }
+        public int DeviceId { get; set; } = -1;
 
         /// <summary>
         /// Source of a ContextMenu event, using Chromium MenuSourceType values:

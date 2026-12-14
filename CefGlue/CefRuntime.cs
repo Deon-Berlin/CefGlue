@@ -1085,6 +1085,147 @@ namespace Xilium.CefGlue
 
         #endregion
 
+        #region input_event_utils
+
+        /// <summary>
+        /// Returns a Windows-equivalent key code from CEF DOM code/key values, or zero
+        /// for invalid or unmappable input. Named keys preserve their logical meaning,
+        /// including remapped modifiers. Printable US characters use their logical key
+        /// identity; other characters and dead keys fall back to physical position.
+        /// Printable keypad keys retain their keypad key codes. Shift, Control and Alt
+        /// use non-located codes; their side remains represented by |domCode|. This
+        /// stateless helper neither detects a layout nor generates insertion text.
+        /// </summary>
+        public static int GetWindowsKeyCodeFromDomCodeAndKey(CefDomCode domCode, CefDomKey domKey)
+        {
+            return libcef.windows_key_code_from_dom_code_and_key((uint)domCode, (uint)domKey);
+        }
+
+        /// <summary>
+        /// Synchronously converts a Windows keyboard message on its receiving thread.
+        /// |wparam| and |lparam| contain the SDK WPARAM/LPARAM values. Returns false for
+        /// unsupported messages or invalid input, leaving |event| null. Detects state,
+        /// layout and timestamp on this thread; does not synthesize Char events.
+        /// Windows only.
+        /// </summary>
+        public static bool TryGetKeyboardInputEventFromWindowsMessage(uint message, ulong wparam, long lparam, out CefKeyboardInputEvent @event)
+        {
+            ThrowIfPlatformIsNot(CefRuntimePlatform.Windows);
+
+            var n_event = new cef_keyboard_input_event_t { size = (UIntPtr)cef_keyboard_input_event_t.Size };
+            var success = libcef.keyboard_input_event_from_windows_message(message, wparam, lparam, &n_event) != 0;
+            @event = success ? CefKeyboardInputEvent.FromNative(&n_event) : null;
+            return success;
+        }
+
+        /// <summary>
+        /// Explicit-state variant of
+        /// <see cref="TryGetKeyboardInputEventFromWindowsMessage(uint, ulong, long, out CefKeyboardInputEvent)"/>
+        /// for deterministic tests and replay. |keyboardState| holds exactly 256 Windows
+        /// GetKeyboardState byte values (each 0..255); all zeros supplies no held keys
+        /// or active locks. |keyboardLayout| holds the SDK HKL handle value in this
+        /// process; zero detects the receiving thread's layout. |timestamp| is monotonic
+        /// microseconds in this process; zero detects time. The provided state is
+        /// authoritative and does not change the application's key/lock state or active
+        /// layout. Building a layout cache uses Chromium's native translation behavior
+        /// and may consume pending dead-key state. Windows only.
+        /// </summary>
+        public static bool TryGetKeyboardInputEventFromWindowsMessage(uint message, ulong wparam, long lparam, int[] keyboardState, ulong keyboardLayout, long timestamp, out CefKeyboardInputEvent @event)
+        {
+            ThrowIfPlatformIsNot(CefRuntimePlatform.Windows);
+
+            if (keyboardState == null) throw new ArgumentNullException(nameof(keyboardState));
+            if (keyboardState.Length != 256)
+            {
+                throw new ArgumentException("CEF requires exactly 256 keyboard state values.", nameof(keyboardState));
+            }
+
+            var n_event = new cef_keyboard_input_event_t { size = (UIntPtr)cef_keyboard_input_event_t.Size };
+            bool success;
+
+            fixed (int* keyboardState_ptr = keyboardState)
+            {
+                success = libcef.keyboard_input_event_from_windows_message_ex(
+                    message, wparam, lparam,
+                    (UIntPtr)keyboardState.Length, keyboardState_ptr,
+                    keyboardLayout, timestamp, &n_event) != 0;
+            }
+
+            @event = success ? CefKeyboardInputEvent.FromNative(&n_event) : null;
+            return success;
+        }
+
+        /// <summary>
+        /// Synchronously converts the borrowed NSEvent represented by |nativeEvent| on
+        /// the AppKit main thread. Supports keydown, keyup and flags-changed events. For
+        /// keydown/up, characters and charactersIgnoringModifiers must each contain at
+        /// most three UTF-16 units. Returns false for unsupported input or calls from
+        /// another thread, leaving |event| null. Conversion produces key events, not
+        /// Char insertion events; existing NSTextInputContext/IME handling still
+        /// determines insertion. macOS only.
+        /// </summary>
+        public static bool TryGetKeyboardInputEventFromMacEvent(IntPtr nativeEvent, out CefKeyboardInputEvent @event)
+        {
+            ThrowIfPlatformIsNot(CefRuntimePlatform.MacOS);
+
+            var n_event = new cef_keyboard_input_event_t { size = (UIntPtr)cef_keyboard_input_event_t.Size };
+            var success = libcef.keyboard_input_event_from_mac_event(nativeEvent, &n_event) != 0;
+            @event = success ? CefKeyboardInputEvent.FromNative(&n_event) : null;
+            return success;
+        }
+
+        /// <summary>
+        /// Explicit-source variant of
+        /// <see cref="TryGetKeyboardInputEventFromMacEvent(IntPtr, out CefKeyboardInputEvent)"/>
+        /// for deterministic tests and replay, with the same thread, event-type and text
+        /// requirements. |inputSourceId| is the macOS TIS input-source ID of an installed
+        /// keyboard layout, or null/empty to detect the current source. |keyboardType| is
+        /// the Carbon keyboard type used by UCKeyTranslate, or -1 to detect it. Does not
+        /// activate the source. Event attributes, including text, modifiers and time,
+        /// come from the NSEvent. macOS only.
+        /// </summary>
+        public static bool TryGetKeyboardInputEventFromMacEvent(IntPtr nativeEvent, string inputSourceId, int keyboardType, out CefKeyboardInputEvent @event)
+        {
+            ThrowIfPlatformIsNot(CefRuntimePlatform.MacOS);
+
+            var n_event = new cef_keyboard_input_event_t { size = (UIntPtr)cef_keyboard_input_event_t.Size };
+            bool success;
+
+            fixed (char* inputSourceId_ptr = inputSourceId)
+            {
+                var n_inputSourceId = new cef_string_t(inputSourceId_ptr, inputSourceId != null ? inputSourceId.Length : 0);
+                success = libcef.keyboard_input_event_from_mac_event_ex(nativeEvent, &n_inputSourceId, keyboardType, &n_event) != 0;
+            }
+
+            @event = success ? CefKeyboardInputEvent.FromNative(&n_event) : null;
+            return success;
+        }
+
+        /// <summary>
+        /// Returns the named or dead CEF DOM key for an X11/XKB keysym, or
+        /// <see cref="CefDomKey.None"/> for a printable or unrecognized keysym. The
+        /// numeric keysym must use the X11/XKB namespace (including GTK GDK keyvals).
+        /// This stateless helper never accesses a display or keyboard layout. The source
+        /// framework must supply printable Unicode text, including non-BMP characters.
+        /// Linux only.
+        /// </summary>
+        public static CefDomKey GetNonPrintableDomKeyFromXKeysym(uint keysym)
+        {
+            ThrowIfPlatformIsNot(CefRuntimePlatform.Linux);
+
+            return (CefDomKey)libcef.non_printable_dom_key_from_xkeysym(keysym);
+        }
+
+        private static void ThrowIfPlatformIsNot(CefRuntimePlatform platform)
+        {
+            if (Platform != platform)
+            {
+                throw new PlatformNotSupportedException($"This CEF function is only available on {platform}.");
+            }
+        }
+
+        #endregion
+
         private static void LoadIfNeed()
         {
             if (!_loaded) Load();
