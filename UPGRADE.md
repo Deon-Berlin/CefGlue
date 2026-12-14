@@ -156,6 +156,17 @@ cd CefGlue.Interop.Gen
 python3 -B cefglue_interop_gen.py --cpp-header-dir include --cefglue-dir ../CefGlue/ --no-backup
 ```
 
+If the generator aborts with `ERROR! Class role must be defined. Class name <X>`, CEF has
+added a class. `CefGlue.Interop.Gen/schema_cef3.py` holds a hand-maintained `classdef`
+registry, so add an entry for it (`ROLE_HANDLER` for a client/callback class,
+`ROLE_PROXY` for a library one) and regenerate. The generated half is then complete, but
+the hand-written half is not: write the thunks in `CefGlue/Classes.Handlers/<X>.cs`, the
+`get_<x>` thunk on whichever class returns it, and any `cef_*_t` structs the new
+signatures reference (those live hand-written in `CefGlue/Interop/Structs/`). Check a new
+struct's layout against the headers with a small `sizeof`/`offsetof` program compiled
+against `CefGlue.Interop.Gen/include` — the runtime API-hash check does not validate
+struct layout, so a wrong field order fails silently until a callback fires.
+
 This updates:
 - `CefGlue/Interop/version.g.cs` — CEF version constants and API hashes
 - `CefGlue/Classes.g/` — Auto-generated CEF class wrappers

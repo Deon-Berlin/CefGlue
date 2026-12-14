@@ -85,6 +85,30 @@ namespace Xilium.CefGlue.Interop
         [DllImport(libcef.DllName, EntryPoint = "cef_is_rtl", CallingConvention = libcef.CEF_CALL)]
         public static extern int is_rtl();
         
+        // CefWindowsKeyCodeFromDomCodeAndKey
+        [DllImport(libcef.DllName, EntryPoint = "cef_windows_key_code_from_dom_code_and_key", CallingConvention = libcef.CEF_CALL)]
+        public static extern int windows_key_code_from_dom_code_and_key(uint dom_code, uint dom_key);
+        
+        // CefKeyboardInputEventFromWindowsMessage
+        [DllImport(libcef.DllName, EntryPoint = "cef_keyboard_input_event_from_windows_message", CallingConvention = libcef.CEF_CALL)]
+        public static extern int keyboard_input_event_from_windows_message(uint message, ulong wparam, long lparam, cef_keyboard_input_event_t* @event);
+        
+        // CefKeyboardInputEventFromWindowsMessageEx
+        [DllImport(libcef.DllName, EntryPoint = "cef_keyboard_input_event_from_windows_message_ex", CallingConvention = libcef.CEF_CALL)]
+        public static extern int keyboard_input_event_from_windows_message_ex(uint message, ulong wparam, long lparam, UIntPtr keyboard_stateCount, int* keyboard_state, ulong keyboard_layout, long timestamp, cef_keyboard_input_event_t* @event);
+        
+        // CefKeyboardInputEventFromMacEvent
+        [DllImport(libcef.DllName, EntryPoint = "cef_keyboard_input_event_from_mac_event", CallingConvention = libcef.CEF_CALL)]
+        public static extern int keyboard_input_event_from_mac_event(IntPtr native_event, cef_keyboard_input_event_t* @event);
+        
+        // CefKeyboardInputEventFromMacEventEx
+        [DllImport(libcef.DllName, EntryPoint = "cef_keyboard_input_event_from_mac_event_ex", CallingConvention = libcef.CEF_CALL)]
+        public static extern int keyboard_input_event_from_mac_event_ex(IntPtr native_event, cef_string_t* input_source_id, int keyboard_type, cef_keyboard_input_event_t* @event);
+        
+        // CefNonPrintableDomKeyFromXKeysym
+        [DllImport(libcef.DllName, EntryPoint = "cef_non_printable_dom_key_from_xkeysym", CallingConvention = libcef.CEF_CALL)]
+        public static extern uint non_printable_dom_key_from_xkeysym(uint keysym);
+        
         // CefAddCrossOriginWhitelistEntry
         [DllImport(libcef.DllName, EntryPoint = "cef_add_cross_origin_whitelist_entry", CallingConvention = libcef.CEF_CALL)]
         public static extern int add_cross_origin_whitelist_entry(cef_string_t* source_origin, cef_string_t* target_protocol, cef_string_t* target_domain, int allow_target_subdomains);

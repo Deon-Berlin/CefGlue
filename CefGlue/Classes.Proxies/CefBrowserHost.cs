@@ -616,6 +616,62 @@
         }
 
         /// <summary>
+        /// Send a portable keyboard event to the browser. Unlike SendKeyEvent, the
+        /// event carries DOM code/key identity and is offered to CefInputHandler
+        /// before CefKeyboardHandler.
+        /// </summary>
+        public void SendKeyboardEvent(CefKeyboardInputEvent keyboardEvent)
+        {
+            if (keyboardEvent == null) throw new ArgumentNullException(nameof(keyboardEvent));
+
+            var n_event = new cef_keyboard_input_event_t();
+            keyboardEvent.ToNative(&n_event);
+            cef_browser_host_t.send_keyboard_event(_self, &n_event);
+        }
+
+        /// <summary>
+        /// Send a portable mouse event to the browser. One event covers the button,
+        /// movement and context-menu cases that SendMouseClickEvent and
+        /// SendMouseMoveEvent handle separately. Wheel input is a separate event
+        /// family; use <see cref="SendWheelEvent"/> for it.
+        /// </summary>
+        public void SendMouseEvent(CefMouseInputEvent mouseEvent)
+        {
+            if (mouseEvent == null) throw new ArgumentNullException(nameof(mouseEvent));
+
+            var n_event = new cef_mouse_input_event_t();
+            mouseEvent.ToNative(&n_event);
+            cef_browser_host_t.send_mouse_event(_self, &n_event);
+        }
+
+        /// <summary>
+        /// Send a portable wheel event to the browser. Unlike SendMouseWheelEvent, the
+        /// event carries scroll units, wheel ticks and scroll phases.
+        /// </summary>
+        public void SendWheelEvent(CefWheelInputEvent wheelEvent)
+        {
+            if (wheelEvent == null) throw new ArgumentNullException(nameof(wheelEvent));
+
+            var n_event = new cef_wheel_input_event_t();
+            wheelEvent.ToNative(&n_event);
+            cef_browser_host_t.send_wheel_event(_self, &n_event);
+        }
+
+        /// <summary>
+        /// Send a portable gesture event to the browser. Sending requires an
+        /// initialized source device, and coherent gesture sequences: a begin event
+        /// before its updates, and an end event to close the sequence.
+        /// </summary>
+        public void SendGestureEvent(CefGestureInputEvent gestureEvent)
+        {
+            if (gestureEvent == null) throw new ArgumentNullException(nameof(gestureEvent));
+
+            var n_event = new cef_gesture_input_event_t();
+            gestureEvent.ToNative(&n_event);
+            cef_browser_host_t.send_gesture_event(_self, &n_event);
+        }
+
+        /// <summary>
         /// Send a touch event to the browser for a windowless browser.
         /// </summary>
         public void SendTouchEvent(CefTouchEvent @event)

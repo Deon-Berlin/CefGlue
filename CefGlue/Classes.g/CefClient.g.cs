@@ -63,6 +63,7 @@ namespace Xilium.CefGlue
         private cef_client_t.get_render_handler_delegate _ds14;
         private cef_client_t.get_request_handler_delegate _ds15;
         private cef_client_t.on_process_message_received_delegate _ds16;
+        private cef_client_t.get_input_handler_delegate _ds17;
         
         protected CefClient()
         {
@@ -114,6 +115,8 @@ namespace Xilium.CefGlue
             _self->_get_request_handler = Marshal.GetFunctionPointerForDelegate(_ds15);
             _ds16 = new cef_client_t.on_process_message_received_delegate(on_process_message_received);
             _self->_on_process_message_received = Marshal.GetFunctionPointerForDelegate(_ds16);
+            _ds17 = new cef_client_t.get_input_handler_delegate(get_input_handler);
+            _self->_get_input_handler = Marshal.GetFunctionPointerForDelegate(_ds17);
         }
         
         ~CefClient()

@@ -9,19 +9,19 @@ namespace Xilium.CefGlue.Interop
     
     internal static unsafe partial class libcef
     {
-        public const string CEF_VERSION = "156.0.15+gcf671c0+chromium-156.0.8078.80";
-        public const int CEF_VERSION_MAJOR = 156;
-        public const int CEF_COMMIT_NUMBER = 3660;
-        public const string CEF_COMMIT_HASH = "cf671c072925b27823a61181152f4f288e8e4306";
+        public const string CEF_VERSION = "158.0.7+g8900448+chromium-158.0.8127.108";
+        public const int CEF_VERSION_MAJOR = 158;
+        public const int CEF_COMMIT_NUMBER = 3749;
+        public const string CEF_COMMIT_HASH = "89004482e7003e635a6178275ac8c294c1512103";
         
-        public const int CHROME_VERSION_MAJOR = 156;
+        public const int CHROME_VERSION_MAJOR = 158;
         public const int CHROME_VERSION_MINOR = 0;
-        public const int CHROME_VERSION_BUILD = 8078;
-        public const int CHROME_VERSION_PATCH = 80;
+        public const int CHROME_VERSION_BUILD = 8127;
+        public const int CHROME_VERSION_PATCH = 108;
         
-        public const int CEF_API_VERSION = 15600;
-        public const string CEF_API_HASH_PLATFORM_WIN = "8f211699a44daedd96ae2a89bbf3a8f2abc229f3";
-        public const string CEF_API_HASH_PLATFORM_MACOS = "e01e9208f887490aa249d57f56761ab9c0c3f7ac";
-        public const string CEF_API_HASH_PLATFORM_LINUX = "6dc09eb2834fe5b61d7d8c42bbb8d8c27a2bb1b6";
+        public const int CEF_API_VERSION = 15800;
+        public const string CEF_API_HASH_PLATFORM_WIN = "30117326d4dc19db39e31a890ef52c85b8680e76";
+        public const string CEF_API_HASH_PLATFORM_MACOS = "ef54ab815fa59ca460eb89037ac5fbab8c2f6299";
+        public const string CEF_API_HASH_PLATFORM_LINUX = "8897ebe542a667ae7611766e9f5be0d6d3d4d471";
     }
 }

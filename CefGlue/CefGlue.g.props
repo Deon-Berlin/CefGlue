@@ -43,6 +43,7 @@
         <Compile Include="Classes.g\CefFrame.g.cs"/>
         <Compile Include="Classes.g\CefFrameHandler.g.cs"/>
         <Compile Include="Classes.g\CefImage.g.cs"/>
+        <Compile Include="Classes.g\CefInputHandler.g.cs"/>
         <Compile Include="Classes.g\CefJSDialogCallback.g.cs"/>
         <Compile Include="Classes.g\CefJSDialogHandler.g.cs"/>
         <Compile Include="Classes.g\CefKeyboardHandler.g.cs"/>
@@ -174,6 +175,7 @@
         <Compile Include="Interop\Classes.g\cef_frame_handler_t.g.cs"/>
         <Compile Include="Interop\Classes.g\cef_frame_t.g.cs"/>
         <Compile Include="Interop\Classes.g\cef_image_t.g.cs"/>
+        <Compile Include="Interop\Classes.g\cef_input_handler_t.g.cs"/>
         <Compile Include="Interop\Classes.g\cef_jsdialog_callback_t.g.cs"/>
         <Compile Include="Interop\Classes.g\cef_jsdialog_handler_t.g.cs"/>
         <Compile Include="Interop\Classes.g\cef_keyboard_handler_t.g.cs"/>

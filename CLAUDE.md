@@ -32,7 +32,7 @@ dotnet test    CefGlue.Tests/CefGlue.Tests.csproj -c Release
   (Avalonia/WPF/Demos/Tests) can only *restore* once the `cef.runtime.*` packages
   for the current version exist (see below) — **including the Windows ones**
   (`cef.runtime.win-x64`/`win-arm64`), which this fork builds itself as of CEF 154.0.33.
-- **Tests: all 142 pass, 1 skipped on Windows** (143 total) as of CEF 156.0.15. The tests
+- **Tests: all 148 pass, 1 skipped on Windows** (149 total) as of CEF 158.0.7. The tests
   pin **NUnit 3.12**: `[Platform(...)]` throws "Unknown framework version" on .NET 10 and
   **silently drops the whole fixture** from discovery (watch the total, not just failures),
   and `Assert.Ignore` is reported as a *failure* under the assembly-wide `[Timeout]` — use
@@ -65,14 +65,14 @@ that dependency is gone.
 
 | File | Property | Scheme | Example (156) |
 |------|----------|--------|---------------|
-| `cef-version.json` | `cefglue_version` (managed `CefGlue.Next.*`) | `{CefMajor}.{ChromeBuild}.{ChromePatch}` | `156.8078.80` |
-| `CefVersion.props` | `CefRuntimePackageVersion` (redist `cef.runtime.*`) | the CEF version `{CefMajor}.{CefMinor}.{CefPatch}` | `156.0.15` |
+| `cef-version.json` | `cefglue_version` (managed `CefGlue.Next.*`) | `{CefMajor}.{ChromeBuild}.{ChromePatch}` | `158.8127.108` |
+| `CefVersion.props` | `CefRuntimePackageVersion` (redist `cef.runtime.*`) | the CEF version `{CefMajor}.{CefMinor}.{CefPatch}` | `158.0.7` |
 
 `upgrade-cef.ps1` derives and writes `cef-version.json`; **`CefRuntimePackageVersion`
 is NOT auto-derived — bump it by hand.** A fresh upgrade is a base release. To
 **republish the same CEF binaries** with a build-script fix (nuget versions are
 immutable), use the **x10 patch scheme**: multiply the last component by 10 and add
-the patch number — managed `156.8078.80 → 156.8078.801`, redist `156.0.15 → 156.0.151`.
+the patch number — managed `158.8127.108 → 158.8127.1081`, redist `158.0.7 → 158.0.71`.
 
 ### 3. Headers — overlay both platforms; don't chase enums
 
@@ -93,6 +93,20 @@ the patch number — managed `156.8078.80 → 156.8078.801`, redist `156.0.15 �
 cd CefGlue.Interop.Gen
 python -B cefglue_interop_gen.py --cpp-header-dir include --cefglue-dir ../CefGlue/ --no-backup
 ```
+
+**A new CEF class aborts the generator** with
+`ERROR! Class role must be defined. Class name <X>` — `schema_cef3.py`'s `classdef`
+is a hand-maintained registry, so every class in the headers needs an entry
+(`ROLE_HANDLER` for a client/callback class, `ROLE_PROXY` for a library one).
+Registering it emits `Classes.g/<X>.g.cs` + `Interop/Classes.g/<x>_t.g.cs`, and
+**the hand-written half is yours to write**: the thunks in
+`CefGlue/Classes.Handlers/<X>.cs`, the `get_<x>` thunk on whichever class exposes it,
+and any `cef_*_t` structs the new signatures reference (those are hand-written in
+`CefGlue/Interop/Structs/`, not generated). Verify a new struct's layout against the
+headers before trusting it — `cl /I CefGlue.Interop.Gen` on a tiny `offsetof`/`sizeof`
+program is the only check that catches a wrong field order, because the runtime
+API-hash check does not look at layout. CEF 158 needed all of this for
+`CefInputHandler`.
 
 Generated files (`CefGlue/Classes.g/*.g.cs`, `CefGlue/Interop/**/*.g.cs`,
 `version.g.cs`) say *DO NOT MODIFY*. A clean patch upgrade usually changes **only
