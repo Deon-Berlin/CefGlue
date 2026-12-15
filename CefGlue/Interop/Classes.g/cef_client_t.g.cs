@@ -32,6 +32,7 @@ namespace Xilium.CefGlue.Interop
         internal IntPtr _get_render_handler;
         internal IntPtr _get_request_handler;
         internal IntPtr _on_process_message_received;
+        internal IntPtr _get_input_handler;
         
         [UnmanagedFunctionPointer(libcef.CEF_CALLBACK)]
         #if !DEBUG
@@ -170,6 +171,12 @@ namespace Xilium.CefGlue.Interop
         [SuppressUnmanagedCodeSecurity]
         #endif
         internal delegate int on_process_message_received_delegate(cef_client_t* self, cef_browser_t* browser, cef_frame_t* frame, CefProcessId source_process, cef_process_message_t* message);
+        
+        [UnmanagedFunctionPointer(libcef.CEF_CALLBACK)]
+        #if !DEBUG
+        [SuppressUnmanagedCodeSecurity]
+        #endif
+        internal delegate cef_input_handler_t* get_input_handler_delegate(cef_client_t* self);
         
         private static int _sizeof;
         

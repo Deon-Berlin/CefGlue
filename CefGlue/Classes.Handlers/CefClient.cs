@@ -288,5 +288,21 @@ namespace Xilium.CefGlue
         {
             return false;
         }
+
+
+        private cef_input_handler_t* get_input_handler(cef_client_t* self)
+        {
+            CheckSelf(self);
+
+            var result = GetInputHandler();
+            return result != null ? result.ToNative() : null;
+        }
+
+        /// <summary>
+        /// Return the unified input handler. Its keyboard callbacks run before
+        /// CefKeyboardHandler callbacks, which are called when the unified callback
+        /// is unhandled.
+        /// </summary>
+        protected virtual CefInputHandler? GetInputHandler() => null;
     }
 }

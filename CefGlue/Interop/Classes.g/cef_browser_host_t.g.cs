@@ -81,6 +81,10 @@ namespace Xilium.CefGlue.Interop
         internal IntPtr _execute_chrome_command;
         internal IntPtr _is_render_process_unresponsive;
         internal IntPtr _get_runtime_style;
+        internal IntPtr _send_keyboard_event;
+        internal IntPtr _send_mouse_event;
+        internal IntPtr _send_gesture_event;
+        internal IntPtr _send_wheel_event;
         internal IntPtr _set_ax_viewport_collapse;
         
         // CreateBrowser
@@ -526,6 +530,30 @@ namespace Xilium.CefGlue.Interop
         [SuppressUnmanagedCodeSecurity]
         #endif
         private delegate CefRuntimeStyle get_runtime_style_delegate(cef_browser_host_t* self);
+        
+        [UnmanagedFunctionPointer(libcef.CEF_CALLBACK)]
+        #if !DEBUG
+        [SuppressUnmanagedCodeSecurity]
+        #endif
+        private delegate void send_keyboard_event_delegate(cef_browser_host_t* self, cef_keyboard_input_event_t* @event);
+        
+        [UnmanagedFunctionPointer(libcef.CEF_CALLBACK)]
+        #if !DEBUG
+        [SuppressUnmanagedCodeSecurity]
+        #endif
+        private delegate void send_mouse_event_delegate(cef_browser_host_t* self, cef_mouse_input_event_t* @event);
+        
+        [UnmanagedFunctionPointer(libcef.CEF_CALLBACK)]
+        #if !DEBUG
+        [SuppressUnmanagedCodeSecurity]
+        #endif
+        private delegate void send_gesture_event_delegate(cef_browser_host_t* self, cef_gesture_input_event_t* @event);
+        
+        [UnmanagedFunctionPointer(libcef.CEF_CALLBACK)]
+        #if !DEBUG
+        [SuppressUnmanagedCodeSecurity]
+        #endif
+        private delegate void send_wheel_event_delegate(cef_browser_host_t* self, cef_wheel_input_event_t* @event);
         
         [UnmanagedFunctionPointer(libcef.CEF_CALLBACK)]
         #if !DEBUG
@@ -1757,19 +1785,87 @@ namespace Xilium.CefGlue.Interop
             return d(self);
         }
         
-        // SetAxViewportCollapse
+        // SendKeyboardEvent
         private static IntPtr _p48;
-        private static set_ax_viewport_collapse_delegate _d48;
+        private static send_keyboard_event_delegate _d48;
+        
+        public static void send_keyboard_event(cef_browser_host_t* self, cef_keyboard_input_event_t* @event)
+        {
+            send_keyboard_event_delegate d;
+            var p = self->_send_keyboard_event;
+            if (p == _p48) { d = _d48; }
+            else
+            {
+                d = (send_keyboard_event_delegate)Marshal.GetDelegateForFunctionPointer(p, typeof(send_keyboard_event_delegate));
+                if (_p48 == IntPtr.Zero) { _d48 = d; _p48 = p; }
+            }
+            d(self, @event);
+        }
+        
+        // SendMouseEvent
+        private static IntPtr _p49;
+        private static send_mouse_event_delegate _d49;
+        
+        public static void send_mouse_event(cef_browser_host_t* self, cef_mouse_input_event_t* @event)
+        {
+            send_mouse_event_delegate d;
+            var p = self->_send_mouse_event;
+            if (p == _p49) { d = _d49; }
+            else
+            {
+                d = (send_mouse_event_delegate)Marshal.GetDelegateForFunctionPointer(p, typeof(send_mouse_event_delegate));
+                if (_p49 == IntPtr.Zero) { _d49 = d; _p49 = p; }
+            }
+            d(self, @event);
+        }
+        
+        // SendGestureEvent
+        private static IntPtr _p4a;
+        private static send_gesture_event_delegate _d4a;
+        
+        public static void send_gesture_event(cef_browser_host_t* self, cef_gesture_input_event_t* @event)
+        {
+            send_gesture_event_delegate d;
+            var p = self->_send_gesture_event;
+            if (p == _p4a) { d = _d4a; }
+            else
+            {
+                d = (send_gesture_event_delegate)Marshal.GetDelegateForFunctionPointer(p, typeof(send_gesture_event_delegate));
+                if (_p4a == IntPtr.Zero) { _d4a = d; _p4a = p; }
+            }
+            d(self, @event);
+        }
+        
+        // SendWheelEvent
+        private static IntPtr _p4b;
+        private static send_wheel_event_delegate _d4b;
+        
+        public static void send_wheel_event(cef_browser_host_t* self, cef_wheel_input_event_t* @event)
+        {
+            send_wheel_event_delegate d;
+            var p = self->_send_wheel_event;
+            if (p == _p4b) { d = _d4b; }
+            else
+            {
+                d = (send_wheel_event_delegate)Marshal.GetDelegateForFunctionPointer(p, typeof(send_wheel_event_delegate));
+                if (_p4b == IntPtr.Zero) { _d4b = d; _p4b = p; }
+            }
+            d(self, @event);
+        }
+        
+        // SetAxViewportCollapse
+        private static IntPtr _p4c;
+        private static set_ax_viewport_collapse_delegate _d4c;
         
         public static void set_ax_viewport_collapse(cef_browser_host_t* self, int enabled)
         {
             set_ax_viewport_collapse_delegate d;
             var p = self->_set_ax_viewport_collapse;
-            if (p == _p48) { d = _d48; }
+            if (p == _p4c) { d = _d4c; }
             else
             {
                 d = (set_ax_viewport_collapse_delegate)Marshal.GetDelegateForFunctionPointer(p, typeof(set_ax_viewport_collapse_delegate));
-                if (_p48 == IntPtr.Zero) { _d48 = d; _p48 = p; }
+                if (_p4c == IntPtr.Zero) { _d4c = d; _p4c = p; }
             }
             d(self, enabled);
         }

@@ -1,6 +1,6 @@
-# CefGlue - CEF 156.0.15 Fork
+# CefGlue - CEF 158.0.7 Fork
 
-This repository contains a fork of [CefGlue](https://github.com/OutSystems/CefGlue) updated to **CEF version 156.0.15** (Chromium 156.0.8078.80), along with the necessary CEF redistribution packages for Windows, Linux and macOS.
+This repository contains a fork of [CefGlue](https://github.com/OutSystems/CefGlue) updated to **CEF version 158.0.7** (Chromium 158.0.8127.108), along with the necessary CEF redistribution packages for Windows, Linux and macOS.
 
 ## Overview
 
@@ -21,7 +21,7 @@ CefGlue is a .NET binding for The Chromium Embedded Framework (CEF). It allows y
 
 ### Why This Fork?
 
-At the time of this fork, the official NuGet packages for the following CEF redistributables were not yet available for version 156.0.15, so this fork builds and publishes them:
+At the time of this fork, the official NuGet packages for the following CEF redistributables were not yet available for version 158.0.7, so this fork builds and publishes them:
 
 | Package | Version | Platform |
 |---------|---------|----------|
@@ -82,11 +82,38 @@ The layout is flat: the projects and the solution sit directly in the repository
 
 | Component | Version |
 |-----------|---------|
-| CEF | 156.0.15 |
-| Chromium | 156.0.8078.80 |
-| CefGlue | 156.8078.80 |
+| CEF | 158.0.7 |
+| Chromium | 158.0.8127.108 |
+| CefGlue | 158.8127.108 |
 | Target Framework | .NET 10.0 |
 | Avalonia | 11.3.14 |
+
+### CEF 158: unified input handler
+
+CEF 158 adds `CefInputHandler`, a unified input handler whose keyboard callbacks run
+*before* the `CefKeyboardHandler` ones (which now only see events the unified handler
+leaves unhandled). Return it from `CefClient.GetInputHandler()`. It also reports mouse
+and gesture events, with new portable event types (`CefKeyboardInputEvent`,
+`CefMouseInputEvent`, `CefGestureInputEvent`, `CefInputEventContext`) that carry DIP
+positions, DOM code/key identity, pointer details and gesture data.
+
+`CefKeyboardHandler` is deprecated upstream but still works, so existing code needs no
+change. The event objects are copies, so a callback may keep one past its return; only
+`CefInputEventContext` is scoped to the callback, because it carries a borrowed OS
+event handle.
+
+The matching injection methods are exposed on `CefBrowserHost` as `SendKeyboardEvent`,
+`SendMouseEvent`, `SendWheelEvent` and `SendGestureEvent`. They supersede
+`SendKeyEvent`, `SendMouseClickEvent`, `SendMouseMoveEvent` and `SendMouseWheelEvent`,
+which keep working: one `SendMouseEvent` covers the button, movement and context-menu
+cases, and the portable events carry DOM key identity, scroll units, wheel ticks,
+scroll phases and pointer/stylus detail that the older ones have no field for.
+
+Keyboard identity is expressed with the `CefDomCode` (physical key) and `CefDomKey`
+(logical key) enums, transcribed from Chromium's tables. To build an event from a real
+OS message instead, use CEF's own converters, now on `CefRuntime`:
+`TryGetKeyboardInputEventFromWindowsMessage`, `TryGetKeyboardInputEventFromMacEvent`,
+`GetNonPrintableDomKeyFromXKeysym` and `GetWindowsKeyCodeFromDomCodeAndKey`.
 
 ### CEF 154: V8 extensions removed
 
